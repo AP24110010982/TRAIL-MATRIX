@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Trail Matrix — Hiring Infrastructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080f;--surface:#0e1018;--card:#13151f;--card2:#181b28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --accent:#e8f542;--adim:rgba(232,245,66,0.1);--aborder:rgba(232,245,66,0.25);
+  --red:#ff4f3b;--rdim:rgba(255,79,59,0.1);
+  --green:#3bffc1;--gdim:rgba(59,255,193,0.1);
+  --purple:#c084fc;
+  --text:#f0f2ff;--muted:#6b7080;--muted2:#9099b0;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+h1,h2,h3,h4{font-family:var(--fh);letter-spacing:-0.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;font-family:var(--fh);font-weight:700;font-size:14px;border-radius:10px;border:none;cursor:pointer;transition:all 0.15s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.btn-p{background:var(--accent);color:var(--bg)}.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(232,245,66,0.3)}
+.btn-s{background:transparent;color:var(--text);border:1px solid var(--border2)}.btn-s:hover{background:rgba(255,255,255,0.05)}
+.btn-d{background:var(--rdim);color:var(--red);border:1px solid rgba(255,79,59,0.25)}.btn-d:hover{background:rgba(255,79,59,0.2)}
+.btn-lg{padding:14px 28px;font-size:15px}.btn-sm{padding:7px 14px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes barFill{from{width:0!important}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.spin{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block}
+.page{display:none;animation:fadeIn 0.35s ease}.page.active{display:block}
+.live-dot{width:6px;height:6px;border-radius:50%;animation:pulse 2s infinite;display:inline-block}
+.sec-tag{font-size:11px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:rgba(7,8,15,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--fh);font-weight:800;font-size:18px;display:flex;align-items:center;gap:9px;color:var(--text);cursor:pointer}
+.nav-mark{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--bg);font-weight:900}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:color 0.2s,background 0.2s;border:none;background:transparent;font-family:var(--fb)}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,0.06)}
+
+/* LANDING */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 64px 60px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;width:800px;height:800px;background:radial-gradient(circle,rgba(232,245,66,0.07) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hero-glow2{position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,255,193,0.05) 0%,transparent 65%);top:20%;right:10%;pointer-events:none}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:all 0.2s}
+.feature-card:hover{border-color:var(--aborder);transform:translateY(-3px)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.how-card{background:var(--card);padding:44px;position:relative;overflow:hidden;transition:background 0.2s}
+.how-card:hover{background:var(--card2)}
+.how-num{position:absolute;top:20px;right:24px;font-family:var(--fh);font-size:80px;font-weight:800;color:rgba(255,255,255,0.025);line-height:1}
+.roles-sel-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.role-sel-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s;display:flex;gap:16px;align-items:flex-start}
+.role-sel-card:hover{background:var(--card2);border-color:var(--border2)}
+.role-sel-card.selected{background:var(--card2);border-color:var(--aborder);box-shadow:0 0 0 1px var(--aborder)}
+.form-input{width:100%;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;outline:none;transition:border-color 0.2s;font-family:var(--fb);margin-bottom:18px}
+.form-input:focus{border-color:var(--aborder)}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.05em}
+
+/* SIMULATION */
+.sim-page-wrap{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.sim-topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:12px}
+.sim-body{flex:1;display:flex;overflow:hidden}
+.sim-sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.sim-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.sim-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.sim-input-bar{padding:14px 20px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;display:flex;gap:10px;align-items:flex-end}
+.agent-pill{padding:10px 12px;background:var(--card);border-radius:10px;border:1px solid var(--border)}
+.msg-wrap{display:flex;gap:10px;animation:slideIn 0.3s ease}
+.msg-wrap.candidate{flex-direction:row-reverse}
+.msg-avatar{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
+.msg-bubble{padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.65;white-space:pre-wrap;max-width:calc(100% - 44px)}
+.msg-wrap.candidate .msg-bubble{border-radius:12px 4px 12px 12px}
+.msg-wrap:not(.candidate) .msg-bubble{border-radius:4px 12px 12px 12px}
+.typing-dots{display:flex;gap:4px;padding:10px 14px}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 0.8s infinite}
+.typing-dot:nth-child(2){animation-delay:0.15s}.typing-dot:nth-child(3){animation-delay:0.3s}
+.sim-textarea{flex:1;padding:11px 15px;background:var(--card);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;resize:none;outline:none;transition:border-color 0.2s;font-family:var(--fb);line-height:1.5}
+.sim-textarea:focus{border-color:var(--aborder)}
+.cam-wrap{border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--border);aspect-ratio:4/3;position:relative}
+.cam-wrap video{width:100%;height:100%;object-fit:cover}
+.cam-overlay{position:absolute;inset:0;pointer-events:none}
+.progress-bar-wrap{height:4px;background:rgba(255,255,255,0.07);border-radius:100px;overflow:hidden;margin-top:4px}
+.progress-bar-fill{height:100%;border-radius:100px;transition:width 0.5s ease}
+.modal-bg{position:fixed;inset:0;background:rgba(7,8,15,0.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:500;animation:fadeIn 0.2s ease}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px;max-width:420px;width:90%;text-align:center}
+.warning-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--red);color:white;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(255,79,59,0.5);animation:fadeUp 0.3s ease}
+
+/* REPORT */
+.score-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.score-bar-bg{flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:100px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:100px;animation:barFill 1.2s ease both}
+.timeline-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.rec-table{width:100%;border-collapse:collapse}
+.rec-table th{padding:14px 18px;text-align:left;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.rec-table td{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px}
+.rec-table tr:hover td{background:var(--surface)}
+
+/* Eye tracking canvas */
+#eye-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0.6}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('landing')"><span class="nav-mark">⬡</span>Trail Matrix</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="nav-link" onclick="showPage('roles-page');loadRoles()">Roles</button>
+    <button class="nav-link" onclick="showPage('rec-page');loadRecruiter()">Recruiters</button>
+    <button class="btn btn-p btn-sm" onclick="showPage('login-page')">Start Assessment</button>
+  </div>
+</nav>
+
+<div id="app">
+
+<!-- ══ LANDING ══ -->
+<div id="landing" class="page active">
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div style="position:relative;z-index:1;max-width:820px">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:var(--adim);border:1px solid var(--aborder);color:var(--accent);padding:5px 14px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:28px;animation:fadeUp 0.5s ease">
+        <span class="live-dot" style="background:var(--accent)"></span>Next-Gen Hiring Assessment Platform
+      </div>
+      <h1 style="font-size:clamp(52px,8vw,104px);font-weight:800;line-height:0.92;letter-spacing:-4px;margin-bottom:24px;animation:fadeUp 0.5s ease 0.1s both">
+        Stop asking.<br><span style="color:var(--accent)">Start proving.</span><br>
+        <span style="-webkit-text-stroke:1px rgba(240,242,255,0.2);color:transparent">Under fire.</span>
+      </h1>
+      <p style="font-size:18px;color:var(--muted);line-height:1.65;max-width:540px;margin-bottom:44px;font-weight:300;animation:fadeUp 0.5s ease 0.2s both">We don't run interviews. We run live AI-powered crisis simulations with real-time behavior analysis, eye tracking, and anti-cheat monitoring.</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 0.5s ease 0.3s both">
+        <button class="btn btn-p btn-lg" onclick="showPage('login-page')">Launch Simulation →</button>
+        <button class="btn btn-s btn-lg" onclick="showPage('roles-page');loadRoles()">Explore Roles</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="card" style="margin:0 64px 60px;display:flex;justify-content:space-around;align-items:center;padding:36px 48px">
+    <div style="text-align:center"><div style="font-family:var(--fh);font-size:44px;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1">80%</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Hiring Time Saved</div></div>
+    <div style="width:1px;height:50px;background:var(--border)"></div>
+    <div style="text-align:center"><div style="font-family:var(--fh);font-size:44px;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1">60%</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Cost Reduction</div></div>
+    <div style="width:1px;height:50px;background:var(--border)"></div>
+    <div style="text-align:center"><div style="font-family:var(--fh);font-size:44px;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1">60s</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Report Read Time</div></div>
+    <div style="width:1px;height:50px;background:var(--border)"></div>
+    <div style="text-align:center"><div style="font-family:var(--fh);font-size:44px;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1">3×</div><div style="font-size:12px;color:var(--muted);margin-top:5px">Better Hire Quality</div></div>
+  </div>
+
+  <!-- Features Grid -->
+  <div style="padding:60px 64px">
+    <div class="sec-tag">Platform Features</div>
+    <h2 style="font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:40px">Everything you need.<br>Nothing you don't.</h2>
+    <div class="feature-grid">
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">🤖</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">3 Live AI Agents</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Incident Lead, Pressure Agent, and Observer work together to simulate a real crisis and evaluate every decision.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">👁️</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Eye Contact Analysis</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Real-time face and eye detection tracks attention, look-away events, and engagement levels throughout the simulation.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">📹</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Camera Proctoring</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Live webcam feed with face detection ensures the right person is taking the assessment. Camera denial is flagged.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">🛡️</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Anti-Cheat System</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Tab switching, copy-paste, right-click, and window blur are all detected, flagged, and included in the final report.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">📊</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Behavior Analysis</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Response time tracking, stress pattern detection, and decision quality scoring give deep behavioral insights.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">📈</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Progress Tracking</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">Real-time simulation progress bar, timer, and live performance indicators keep both candidate and recruiter informed.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">📧</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Auto Email Reports</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">FSIR report automatically emailed to both the candidate and recruiter immediately after simulation ends.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">⚡</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">60-Second Verdict</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">DQI score, integrity index, decision timeline, and STRONG HIRE/HIRE/BORDERLINE/NO HIRE verdict in seconds.</p></div>
+      <div class="feature-card"><div style="font-size:28px;margin-bottom:14px">🏢</div><div style="font-size:15px;font-weight:700;margin-bottom:8px">Recruiter Dashboard</div><p style="font-size:13px;color:var(--muted);line-height:1.6;font-weight:300">All candidates, scores, verdicts, and reports in one place. Filter, sort, and compare candidates instantly.</p></div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div style="padding:60px 64px;background:var(--surface)">
+    <div class="sec-tag">The Process</div>
+    <h2 style="font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:40px">A flight simulator<br>for your hiring pipeline.</h2>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">01</div><div style="font-size:28px;margin-bottom:18px">🎯</div><h3 style="font-size:20px;font-weight:700;margin-bottom:10px">Register & Select Role</h3><p style="font-size:14px;color:var(--muted);line-height:1.65;font-weight:300">Candidate registers and picks their role. Camera and microphone permissions are requested for proctoring.</p></div>
+      <div class="how-card"><div class="how-num">02</div><div style="font-size:28px;margin-bottom:18px">⚡</div><h3 style="font-size:20px;font-weight:700;margin-bottom:10px">Incident Goes Live</h3><p style="font-size:14px;color:var(--muted);line-height:1.65;font-weight:300">A real production crisis unfolds. Anti-cheat monitoring activates. Eye tracking begins. No scripts, no rehearsal.</p></div>
+      <div class="how-card"><div class="how-num">03</div><div style="font-size:28px;margin-bottom:18px">🤖</div><h3 style="font-size:20px;font-weight:700;margin-bottom:10px">3 Agents Evaluate</h3><p style="font-size:14px;color:var(--muted);line-height:1.65;font-weight:300">Incident Lead drives the crisis. Pressure Agent adds C-suite stress. Observer silently records every decision.</p></div>
+      <div class="how-card"><div class="how-num">04</div><div style="font-size:28px;margin-bottom:18px">📊</div><h3 style="font-size:20px;font-weight:700;margin-bottom:10px">FSIR Report + Email</h3><p style="font-size:14px;color:var(--muted);line-height:1.65;font-weight:300">Complete intelligence report generated and emailed instantly. DQI, behavior analysis, violations, and verdict.</p></div>
+    </div>
+  </div>
+
+  <!-- Agents -->
+  <div style="padding:60px 64px">
+    <div class="sec-tag">The AI Agents</div>
+    <h2 style="font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-2px;line-height:1;margin-bottom:40px">Three agents. One verdict.</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+      <div class="card" style="border-top:3px solid var(--accent);transition:transform 0.2s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'"><div style="font-size:28px;margin-bottom:16px">🎯</div><div style="font-size:17px;font-weight:700;margin-bottom:6px">Incident Lead</div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);margin-bottom:14px">Problem Driver</div><p style="font-size:13px;color:var(--muted);line-height:1.65;font-weight:300">Presents the crisis and demands real decisions. Tests whether the candidate can actually solve the problem — not just describe it.</p></div>
+      <div class="card" style="border-top:3px solid var(--red);transition:transform 0.2s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'"><div style="font-size:28px;margin-bottom:16px">🔥</div><div style="font-size:17px;font-weight:700;margin-bottom:6px">Pressure Agent</div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--red);margin-bottom:14px">Stress Inducer</div><p style="font-size:13px;color:var(--muted);line-height:1.65;font-weight:300">Interrupts with urgent C-suite demands every few messages. Shifts priorities mid-crisis. Measures composure under extreme pressure.</p></div>
+      <div class="card" style="border-top:3px solid var(--green);transition:transform 0.2s" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'"><div style="font-size:28px;margin-bottom:16px">👁️</div><div style="font-size:17px;font-weight:700;margin-bottom:6px">Observer Agent</div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:14px">Silent Evaluator</div><p style="font-size:13px;color:var(--muted);line-height:1.65;font-weight:300">Never speaks. Watches everything. Analyzes the full transcript and behavior data to generate the FSIR report.</p></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="padding:100px 64px;text-align:center;background:var(--card);border-top:1px solid var(--border);position:relative;overflow:hidden">
+    <div style="position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(232,245,66,0.06) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+    <div style="position:relative;z-index:1">
+      <h2 style="font-size:clamp(40px,5vw,72px);font-weight:800;letter-spacing:-3px;margin-bottom:16px">Stop guessing.<br><span style="color:var(--accent)">Start knowing.</span></h2>
+      <p style="font-size:17px;color:var(--muted);max-width:420px;margin:0 auto 48px;font-weight:300">Join companies replacing first-round interviews with proof.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-p btn-lg" onclick="showPage('login-page')">Launch Your First Simulation →</button>
+        <button class="btn btn-s btn-lg" onclick="showPage('rec-page');loadRecruiter()">Recruiter Dashboard</button>
+      </div>
+    </div>
+  </div>
+  <footer style="padding:28px 64px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)">
+    <div class="nav-logo" style="cursor:default"><span class="nav-mark">⬡</span>Trail Matrix</div>
+    <p style="font-size:12px;color:var(--muted)">© 2026 Trail Matrix. Hiring infrastructure that replaces talk with proof.</p>
+  </footer>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-page" class="page">
+  <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:80px 24px 24px">
+    <div style="width:100%;max-width:440px;animation:fadeUp 0.5s ease">
+      <div style="text-align:center;margin-bottom:36px">
+        <div style="width:52px;height:52px;background:var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--bg);margin:0 auto 14px;font-weight:900">⬡</div>
+        <div style="font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-1px">Trail Matrix</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:5px">Register to begin your assessment</div>
+      </div>
+      <div class="card" style="padding:36px">
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:6px">Candidate Registration</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:28px;font-weight:300">Your FSIR report will be emailed after the simulation.</p>
+        <div id="login-error" style="display:none;background:var(--rdim);border:1px solid rgba(255,79,59,0.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:18px"></div>
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="inp-name" type="text" placeholder="Alex Johnson" onkeydown="if(event.key==='Enter')document.getElementById('inp-email').focus()"/>
+        <label class="form-label">Work Email</label>
+        <input class="form-input" id="inp-email" type="email" placeholder="alex@company.com" onkeydown="if(event.key==='Enter')handleLogin()"/>
+        <button class="btn btn-p" style="width:100%;padding:13px;font-size:15px" onclick="handleLogin()">Continue to Role Selection →</button>
+        <div style="margin-top:20px;padding:14px;background:var(--adim);border-radius:10px;border:1px solid var(--aborder);font-size:12px;color:var(--muted);line-height:1.6">
+          <div style="color:var(--accent);font-weight:600;margin-bottom:4px">🔒 What to expect</div>
+          Camera & mic access required for proctoring. Tab switching, copy-paste, and window switching are monitored. All activity is logged in your FSIR report.
+        </div>
+      </div>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:16px">Recruiter? <button class="nav-link" onclick="showPage('rec-page');loadRecruiter()" style="color:var(--accent);font-size:13px;padding:2px 0">View Dashboard →</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROLES ══ -->
+<div id="roles-page" class="page">
+  <div style="padding:88px 64px 60px;max-width:880px;margin:0 auto">
+    <div style="margin-bottom:40px">
+      <div class="sec-tag">Step 1 of 2</div>
+      <h1 style="font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-2px;margin-bottom:10px">Choose Your Role</h1>
+      <p style="font-size:15px;color:var(--muted);font-weight:300">Select the position you are being assessed for. Each role triggers a unique crisis scenario.</p>
+    </div>
+    <div class="roles-sel-grid" id="roles-grid"></div>
+    <div id="ready-bar" style="display:none;background:var(--adim);border:1px solid var(--aborder);border-radius:12px;padding:18px 22px;margin-bottom:20px">
+      <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:3px">✅ Ready to launch</div>
+      <div id="ready-incident" style="font-size:14px;color:var(--text)"></div>
+    </div>
+    <button class="btn btn-p" id="start-sim-btn" style="width:100%;padding:14px;font-size:15px;opacity:0.4;cursor:not-allowed" disabled onclick="startSimulation()">Enter the Incident →</button>
+  </div>
+</div>
+
+<!-- ══ SIMULATION ══ -->
+<div id="sim-page" class="page" style="display:none">
+  <div class="sim-page-wrap">
+    <!-- Top Bar -->
+    <div class="sim-topbar">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+        <div class="nav-logo" style="font-size:14px;flex-shrink:0"><span class="nav-mark" style="width:22px;height:22px;font-size:11px">⬡</span>Trail Matrix</div>
+        <span style="width:1px;height:16px;background:var(--border);flex-shrink:0"></span>
+        <span id="sim-incident-title" style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </div>
+      <!-- Progress -->
+      <div style="flex:1;max-width:200px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px"><span>Progress</span><span id="sim-progress-pct">0%</span></div>
+        <div class="progress-bar-wrap"><div id="sim-progress-bar" class="progress-bar-fill" style="width:0%;background:var(--accent)"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--red)"><span class="live-dot" style="background:var(--red)"></span>LIVE</div>
+        <div id="sim-timer" style="font-family:var(--fh);font-size:15px;font-weight:700;min-width:44px">00:00</div>
+        <button class="btn btn-d btn-sm" onclick="confirmEnd()" style="background:var(--red);color:white;border:none;font-weight:700">⏹ End Assessment</button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="sim-body">
+      <!-- Sidebar -->
+      <div class="sim-sidebar">
+        <!-- Camera -->
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Proctoring</div>
+          <div class="cam-wrap">
+            <video id="cam-feed" autoplay muted playsinline></video>
+            <canvas id="eye-canvas"></canvas>
+          </div>
+          <div id="cam-status" style="font-size:10px;color:var(--muted);margin-top:5px;text-align:center">📷 Starting camera...</div>
+        </div>
+
+        <!-- Violations -->
+        <div style="padding:10px 12px;background:var(--rdim);border-radius:10px;border:1px solid rgba(255,79,59,0.2)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:10px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.08em">⚠️ Violations</span>
+            <span id="violation-count" style="font-family:var(--fh);font-size:18px;font-weight:800;color:var(--red)">0</span>
+          </div>
+          <div id="violation-list" style="margin-top:6px;font-size:10px;color:var(--muted);max-height:60px;overflow-y:auto"></div>
+        </div>
+
+        <!-- Eye Status -->
+        <div style="padding:10px 12px;background:var(--card);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">👁️ Eye Tracking</div>
+          <div id="eye-status" style="font-size:11px;color:var(--green)">● Focused</div>
+          <div style="margin-top:4px;font-size:10px;color:var(--muted)">Look-aways: <span id="lookaway-count" style="color:var(--accent);font-weight:600">0</span></div>
+        </div>
+
+        <!-- Agents -->
+        <div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Active Agents</div>
+          <div class="agent-pill"><div style="font-size:11px;font-weight:600;color:var(--accent)">🎯 Incident Lead</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Driving the crisis</div></div>
+          <div class="agent-pill"><div style="font-size:11px;font-weight:600;color:var(--red)">🔥 Pressure Agent</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Watching stakeholders</div></div>
+          <div class="agent-pill"><div style="font-size:11px;font-weight:600;color:var(--green)">👁️ Observer</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Silently recording</div></div>
+        </div>
+
+        <!-- Tips -->
+        <div style="padding:10px 12px;background:var(--adim);border-radius:10px;border:1px solid var(--aborder)">
+          <div style="font-size:10px;color:var(--accent);font-weight:600;margin-bottom:4px">💡 Remember</div>
+          <div style="font-size:10px;color:var(--muted);line-height:1.55">Stay focused. Make real decisions. Explain your reasoning. Don't switch tabs.</div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="sim-main">
+        <div class="sim-messages" id="sim-messages"></div>
+        <div class="sim-input-bar">
+          <textarea class="sim-textarea" id="sim-input" rows="2" placeholder="Type your response... (Enter to send, Shift+Enter for new line)" onkeydown="handleSimKey(event)"></textarea>
+          <button class="btn btn-p" style="height:50px;padding:0 20px;flex-shrink:0" onclick="sendMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Modal -->
+  <div id="end-modal" style="display:none" class="modal-bg">
+    <div class="modal">
+      <div style="font-size:36px;margin-bottom:14px">⚠️</div>
+      <h3 style="font-size:19px;font-weight:700;margin-bottom:8px">End Assessment?</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6">This will stop the simulation and generate your FSIR Intelligence Report. The report will be emailed to you immediately.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-s" onclick="document.getElementById('end-modal').style.display='none'">Continue Simulation</button>
+        <button class="btn btn-p" id="gen-report-btn" onclick="endSimulation()">Generate FSIR Report →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REPORT ══ -->
+<div id="report-page" class="page">
+  <div style="padding:88px 64px 80px;max-width:1080px;margin:0 auto" id="report-inner">
+    <div style="text-align:center;padding:80px"><div class="spin" style="margin:0 auto 16px;width:36px;height:36px;border-width:3px"></div><div style="font-size:15px;color:var(--muted)">Generating Intelligence Report...</div><div style="font-size:12px;color:var(--muted);margin-top:6px;opacity:0.6">Observer Agent is analyzing your performance</div></div>
+  </div>
+</div>
+
+<!-- ══ RECRUITER ══ -->
+<div id="rec-page" class="page">
+  <div style="padding:88px 64px 80px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:20px">
+      <div><div class="sec-tag">Recruiter Dashboard</div><h1 style="font-size:clamp(26px,3vw,42px);font-weight:800;letter-spacing:-2px;margin-bottom:6px">Candidate Intelligence</h1><p style="font-size:14px;color:var(--muted);font-weight:300">All completed simulation reports in one place.</p></div>
+      <button class="btn btn-p" onclick="showPage('login-page')">+ New Simulation</button>
+    </div>
+    <div id="rec-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px"></div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="rec-table-wrap"></div></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ══ STATE ══════════════════════════════════════════════════════════════════════
+const state = {
+  candidate: { name: '', email: '' },
+  selectedRole: null,
+  sessionId: null,
+  simStartTime: null,
+  timerInterval: null,
+  progressInterval: null,
+  loading: false,
+  msgCount: 0,
+  lastMsgTime: null,
+  cameraStream: null,
+  anticheatActive: false,
+  violations: 0,
+  lookaways: 0,
+  eyeInterval: null,
+  faceDetectionActive: false,
+};
+
+const ROLES = [
+  {id:'devops',emoji:'🖥️',title:'DevOps Engineer',desc:'Infrastructure & automation',incident:'Production DB Cluster Failure',diff:'Hard',dc:'#ff4f3b'},
+  {id:'frontend',emoji:'🎨',title:'Frontend Developer',desc:'UI/UX & client-side',incident:'Critical Performance Regression',diff:'Medium',dc:'#e8f542'},
+  {id:'backend',emoji:'⚙️',title:'Backend Developer',desc:'Server-side & APIs',incident:'Payment API Cascade Failure',diff:'Hard',dc:'#ff4f3b'},
+  {id:'mleng',emoji:'🤖',title:'AI/ML Engineer',desc:'Machine learning systems',incident:'Production Model Silent Failure',diff:'Hard',dc:'#ff4f3b'},
+  {id:'cloud',emoji:'☁️',title:'Cloud Engineer',desc:'Cloud infrastructure',incident:'Multi-Region Outage + Cost Spike',diff:'Expert',dc:'#c084fc'},
+  {id:'security',emoji:'🔒',title:'Cybersecurity Analyst',desc:'Security & threat analysis',incident:'Active Ransomware Detection',diff:'Expert',dc:'#c084fc'},
+  {id:'data',emoji:'📊',title:'Data Scientist',desc:'Data analysis & modeling',incident:'Wrong KPIs Shipped to Board',diff:'Medium',dc:'#e8f542'},
+  {id:'fullstack',emoji:'🏗️',title:'Full Stack Developer',desc:'End-to-end development',incident:'Authentication System Breach',diff:'Hard',dc:'#ff4f3b'},
+];
+
+const AS = {
+  incident_lead: { color:'var(--accent)', bg:'rgba(232,245,66,0.07)', border:'rgba(232,245,66,0.15)', emoji:'🎯', label:'Incident Lead' },
+  pressure: { color:'var(--red)', bg:'rgba(255,79,59,0.07)', border:'rgba(255,79,59,0.15)', emoji:'🔥', label:'Pressure Agent' },
+  candidate: { color:'var(--green)', bg:'rgba(59,255,193,0.05)', border:'rgba(59,255,193,0.12)', emoji:'👤', label:'You' },
+  system: { color:'var(--muted)', bg:'rgba(255,255,255,0.03)', border:'var(--border)', emoji:'⚙️', label:'System' },
+};
+
+// ══ NAVIGATION ════════════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = ''; });
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  if (id === 'sim-page') el.style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+// ══ LOGIN ══════════════════════════════════════════════════════════════════════
+function handleLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const err = document.getElementById('login-error');
+  if (!name || !email) { err.style.display = 'block'; err.textContent = 'Please fill in both fields.'; return; }
+  if (!email.includes('@')) { err.style.display = 'block'; err.textContent = 'Please enter a valid email.'; return; }
+  err.style.display = 'none';
+  state.candidate = { name, email };
+  showPage('roles-page');
+  loadRoles();
+}
+
+// ══ ROLES ══════════════════════════════════════════════════════════════════════
+function loadRoles() {
+  document.getElementById('roles-grid').innerHTML = ROLES.map((r, i) => `
+    <div class="role-sel-card" id="rc-${r.id}" onclick="selectRole('${r.id}')" style="animation:fadeUp 0.4s ease ${i*0.04}s both">
+      <div style="font-size:32px;line-height:1;flex-shrink:0">${r.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+          <span style="font-family:var(--fh);font-size:14px;font-weight:700">${r.title}</span>
+          <span style="font-size:10px;font-weight:700;color:${r.dc};background:${r.dc}18;padding:2px 8px;border-radius:100px">${r.diff}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${r.desc}</div>
+        <div style="font-size:11px;color:var(--muted2)">⚡ ${r.incident}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectRole(id) {
+  state.selectedRole = id;
+  document.querySelectorAll('.role-sel-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('rc-' + id).classList.add('selected');
+  const role = ROLES.find(r => r.id === id);
+  document.getElementById('ready-bar').style.display = 'block';
+  document.getElementById('ready-incident').textContent = role.incident;
+  const btn = document.getElementById('start-sim-btn');
+  btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+}
+
+// ══ START SIMULATION ══════════════════════════════════════════════════════════
+async function startSimulation() {
+  if (!state.selectedRole || state.loading) return;
+  state.loading = true;
+  const btn = document.getElementById('start-sim-btn');
+  btn.innerHTML = '<span class="spin"></span> Launching...'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/simulation/start', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: state.selectedRole, candidateName: state.candidate.name, candidateEmail: state.candidate.email })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to start');
+    state.sessionId = data.sessionId;
+    state.simStartTime = Date.now();
+    state.msgCount = 0;
+    state.violations = 0;
+    state.lookaways = 0;
+    document.getElementById('sim-incident-title').textContent = data.scenario.title;
+    document.getElementById('sim-messages').innerHTML = '';
+    document.getElementById('violation-count').textContent = '0';
+    document.getElementById('violation-list').innerHTML = '';
+    document.getElementById('lookaway-count').textContent = '0';
+    showPage('sim-page');
+    hideNav();
+    startTimer();
+    startProgress();
+    startAntiCheat();
+    appendMessage('incident_lead', data.opening);
+    setTimeout(() => document.getElementById('sim-input').focus(), 100);
+  } catch(e) { alert('Error: ' + e.message); }
+  state.loading = false;
+  btn.innerHTML = 'Enter the Incident →'; btn.disabled = false; btn.style.opacity = '1';
+}
+
+// ══ TIMER ════════════════════════════════════════════════════════════════════
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const s = Math.floor((Date.now() - state.simStartTime) / 1000);
+    const el = document.getElementById('sim-timer');
+    if (el) { el.textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); el.style.color = s > 1500 ? 'var(--red)' : 'var(--text)'; }
+  }, 1000);
+}
+
+// ══ PROGRESS ═════════════════════════════════════════════════════════════════
+function startProgress() {
+  if (state.progressInterval) clearInterval(state.progressInterval);
+  const TOTAL = 30 * 60 * 1000; // 30 minutes
+  state.progressInterval = setInterval(() => {
+    const pct = Math.min(100, Math.round(((Date.now() - state.simStartTime) / TOTAL) * 100));
+    const bar = document.getElementById('sim-progress-bar');
+    const pctEl = document.getElementById('sim-progress-pct');
+    if (bar) { bar.style.width = pct + '%'; bar.style.background = pct > 80 ? 'var(--red)' : pct > 50 ? '#f59e0b' : 'var(--accent)'; }
+    if (pctEl) pctEl.textContent = pct + '%';
+  }, 1000);
+}
+
+// ══ MESSAGES ═════════════════════════════════════════════════════════════════
+function appendMessage(role, content) {
+  const msgs = document.getElementById('sim-messages');
+  const st = AS[role] || AS.system;
+  const isC = role === 'candidate';
+  const div = document.createElement('div');
+  div.className = 'msg-wrap' + (isC ? ' candidate' : '');
+  div.innerHTML = `
+    <div class="msg-avatar" style="background:${st.bg};border:1px solid ${st.border}">${st.emoji}</div>
+    <div style="max-width:72%">
+      <div style="font-size:10px;font-weight:600;color:${st.color};margin-bottom:4px;text-align:${isC?'right':'left'};letter-spacing:0.04em">${st.emoji} ${st.label}</div>
+      <div class="msg-bubble" style="background:${st.bg};border:1px solid ${st.border}">${content}</div>
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('sim-messages');
+  const div = document.createElement('div'); div.id = 'typing-indicator'; div.className = 'msg-wrap';
+  div.innerHTML = `<div class="msg-avatar" style="background:rgba(232,245,66,0.07);border:1px solid rgba(232,245,66,0.15)">🎯</div><div><div class="msg-bubble" style="background:rgba(232,245,66,0.07);border:1px solid rgba(232,245,66,0.15)"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping() { const t = document.getElementById('typing-indicator'); if(t) t.remove(); }
+
+// ══ SEND MESSAGE ══════════════════════════════════════════════════════════════
+async function sendMessage() {
+  const input = document.getElementById('sim-input');
+  const msg = input.value.trim();
+  if (!msg || state.loading) return;
+  state.loading = true; input.value = '';
+  const responseTime = state.lastMsgTime ? Date.now() - state.lastMsgTime : null;
+  state.lastMsgTime = Date.now();
+  state.msgCount++;
+  appendMessage('candidate', msg);
+  showTyping();
+  try {
+    const res = await fetch('/api/simulation/message', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: state.sessionId, message: msg, responseTime })
+    });
+    const data = await res.json();
+    hideTyping();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    data.responses.forEach(r => appendMessage(r.agent, r.content));
+  } catch(e) { hideTyping(); appendMessage('system', '⚠️ Error: ' + e.message); }
+  state.loading = false;
+  document.getElementById('sim-input').focus();
+}
+
+function handleSimKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+// ══ END SIMULATION ════════════════════════════════════════════════════════════
+function confirmEnd() {
+  const modal = document.getElementById('end-modal');
+  modal.style.display = 'flex';
+  modal.style.position = 'fixed';
+  modal.style.zIndex = '9999';
+}
+
+function hideNav() {
+  document.querySelector('nav').style.display = 'none';
+}
+
+function showNav() {
+  document.querySelector('nav').style.display = 'flex';
+}
+
+async function endSimulation() {
+  const btn = document.getElementById('gen-report-btn');
+  btn.innerHTML = '<span class="spin"></span> Generating Report...'; btn.disabled = true;
+  clearInterval(state.timerInterval);
+  clearInterval(state.progressInterval);
+  stopAntiCheat();
+  try {
+    const res = await fetch('/api/simulation/end', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: state.sessionId })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    document.getElementById('end-modal').style.display = 'none';
+    showNav();
+    showPage('report-page');
+    renderReport(data.report);
+  } catch(e) { alert('Error: ' + e.message); btn.innerHTML = 'Generate FSIR Report →'; btn.disabled = false; }
+}
+
+// ══ ANTI-CHEAT SYSTEM ════════════════════════════════════════════════════════
+async function startAntiCheat() {
+  state.anticheatActive = true;
+  await startCamera();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+  document.addEventListener('copy', onCopy);
+  document.addEventListener('paste', onPaste);
+  document.addEventListener('contextmenu', onRightClick);
+  document.addEventListener('keydown', onKeyDown);
+}
+
+function stopAntiCheat() {
+  state.anticheatActive = false;
+  showNav();
+  stopCamera();
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('blur', onWindowBlur);
+  document.removeEventListener('copy', onCopy);
+  document.removeEventListener('paste', onPaste);
+  document.removeEventListener('contextmenu', onRightClick);
+  document.removeEventListener('keydown', onKeyDown);
+  if (state.eyeInterval) clearInterval(state.eyeInterval);
+}
+
+function onVisibilityChange() {
+  if (!state.anticheatActive || !document.hidden) return;
+  addViolation('tab_switch', 'Switched to another tab');
+  showWarning('⚠️ Tab switch detected and flagged!');
+}
+
+function onWindowBlur() {
+  if (!state.anticheatActive) return;
+  addViolation('window_blur', 'Switched to another application');
+  showWarning('⚠️ Window switch detected and flagged!');
+}
+
+function onCopy(e) {
+  if (!state.anticheatActive) return;
+  addViolation('copy_attempt', 'Attempted to copy text');
+  showWarning('⚠️ Copy attempt detected and flagged!');
+}
+
+function onPaste(e) {
+  if (!state.anticheatActive) return;
+  e.preventDefault();
+  addViolation('paste_attempt', 'Attempted to paste external content');
+  showWarning('⚠️ Paste blocked! External content not allowed.');
+}
+
+function onRightClick(e) {
+  if (!state.anticheatActive) return;
+  e.preventDefault();
+  showWarning('⚠️ Right-click is disabled during assessment.');
+}
+
+function onKeyDown(e) {
+  if (!state.anticheatActive) return;
+  // Block F12, Ctrl+Shift+I, Ctrl+U (DevTools / View Source)
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') || (e.ctrlKey && e.key === 'u')) {
+    e.preventDefault();
+    addViolation('devtools_attempt', 'Attempted to open developer tools');
+    showWarning('⚠️ Developer tools are disabled during assessment!');
+  }
+}
+
+function addViolation(type, detail) {
+  state.violations++;
+  const el = document.getElementById('violation-count');
+  if (el) { el.textContent = state.violations; el.style.animation = 'none'; setTimeout(() => el.style.animation = 'shake 0.3s ease', 10); }
+  const list = document.getElementById('violation-list');
+  if (list) { const item = document.createElement('div'); item.style.cssText = 'margin-top:3px;padding:2px 0;border-top:1px solid rgba(255,79,59,0.1);font-size:9px;color:var(--muted)'; item.textContent = detail; list.appendChild(item); list.scrollTop = list.scrollHeight; }
+  logViolation(type, detail);
+}
+
+async function logViolation(type, detail) {
+  if (!state.sessionId) return;
+  try { await fetch('/api/simulation/violation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: state.sessionId, type, detail }) }); } catch(e) {}
+}
+
+function showWarning(msg) {
+  const existing = document.getElementById('cheat-warn'); if (existing) existing.remove();
+  const div = document.createElement('div'); div.id = 'cheat-warn'; div.className = 'warning-toast'; div.textContent = msg;
+  document.body.appendChild(div); setTimeout(() => div.remove(), 4000);
+}
+
+// ══ CAMERA + EYE TRACKING ════════════════════════════════════════════════════
+async function startCamera() {
+  try {
+    state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false });
+    const video = document.getElementById('cam-feed');
+    if (video) { video.srcObject = state.cameraStream; await video.play(); }
+    document.getElementById('cam-status').textContent = '🟢 Camera Active';
+    document.getElementById('cam-status').style.color = 'var(--green)';
+    startEyeTracking(); // async, runs in background
+  } catch(e) {
+    document.getElementById('cam-status').textContent = '🔴 Camera Denied';
+    document.getElementById('cam-status').style.color = 'var(--red)';
+    addViolation('camera_denied', 'Denied camera access — proctoring disabled');
+  }
+}
+
+function stopCamera() {
+  if (state.cameraStream) { state.cameraStream.getTracks().forEach(t => t.stop()); state.cameraStream = null; }
+  if (state.eyeInterval) { clearInterval(state.eyeInterval); state.eyeInterval = null; }
+}
+
+// Simulated eye tracking using face bounding box heuristics
+async function startEyeTracking() {
+  const video = document.getElementById('cam-feed');
+  const canvas = document.getElementById('eye-canvas');
+  if (!canvas || !video) return;
+  const ctx = canvas.getContext('2d');
+  const offscreen = document.createElement('canvas');
+  const offCtx = offscreen.getContext('2d');
+
+  let noFaceSeconds = 0;
+  let multiFaceSeconds = 0;
+  let phoneSeconds = 0;
+  const THRESHOLD = 3;
+  let faceDetector = null;
+
+  // Try native FaceDetector with maxDetectedFaces: 3 to catch multiple faces
+  if (window.FaceDetector) {
+    try { faceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 }); } catch(e) {}
+  }
+
+  // Detect skin pixels in a zone
+  function getSkinRatio(x, y, w, h, W, H) {
+    offscreen.width = W; offscreen.height = H;
+    offCtx.drawImage(video, 0, 0, W, H);
+    const data = offCtx.getImageData(x, y, w, h).data;
+    let skin = 0, total = 0;
+    for (let i = 0; i < data.length; i += 16) {
+      const r = data[i], g = data[i+1], b = data[i+2];
+      if (r > 50 && g > 25 && b > 10 && r > b && (r - Math.min(g,b)) > 15 && r < 255) skin++;
+      total++;
+    }
+    return total > 0 ? skin / total : 0;
+  }
+
+  // Detect if phone is being held (dark rectangle with high contrast edges in frame)
+  function detectPhone(W, H, data) {
+    // Phone detection heuristic: look for large dark rectangular regions
+    // with very low color variance (phones show uniform dark screens or glare)
+    let darkPixels = 0, total = 0;
+    for (let i = 0; i < data.length; i += 16) {
+      const r = data[i], g = data[i+1], b = data[i+2];
+      const brightness = (r + g + b) / 3;
+      if (brightness < 40 || brightness > 220) darkPixels++; // very dark or very bright (screen glare)
+      total++;
+    }
+    return darkPixels / total > 0.35; // more than 35% extreme pixels = likely phone/device
+  }
+
+  state.eyeInterval = setInterval(async () => {
+    if (!video.videoWidth || video.readyState < 2) return;
+    const W = video.videoWidth, H = video.videoHeight;
+    canvas.width = W; canvas.height = H;
+    offscreen.width = W; offscreen.height = H;
+    ctx.clearRect(0, 0, W, H);
+
+    let faceCount = 0;
+    let faceDetected = false;
+    let phoneDetected = false;
+
+    // ── Method 1: Native FaceDetector ───────────────────────────────────────
+    if (faceDetector) {
+      try {
+        const faces = await faceDetector.detect(video);
+        faceCount = faces ? faces.length : 0;
+        faceDetected = faceCount >= 1;
+
+        if (faces && faces.length > 0) {
+          faces.forEach((face, idx) => {
+            const b = face.boundingBox;
+            // First face = green, extra faces = red
+            ctx.strokeStyle = idx === 0 ? '#3bffc1' : '#ff4f3b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(b.x, b.y, b.width, b.height);
+            ctx.fillStyle = idx === 0 ? 'rgba(59,255,193,0.08)' : 'rgba(255,79,59,0.12)';
+            ctx.fillRect(b.x, b.y, b.width, b.height);
+            if (idx > 0) {
+              ctx.fillStyle = '#ff4f3b';
+              ctx.font = 'bold 12px sans-serif';
+              ctx.fillText('⚠️ Extra Person!', b.x, b.y - 5);
+            }
+          });
+        }
+      } catch(e) { faceDetector = null; }
+    }
+
+    // ── Method 2: Skin tone fallback ─────────────────────────────────────────
+    if (!faceDetector) {
+      offCtx.drawImage(video, 0, 0, W, H);
+      const fullData = offCtx.getImageData(0, 0, W, H).data;
+
+      // Check center zone for primary face
+      const centerRatio = getSkinRatio(Math.floor(W*0.15), Math.floor(H*0.05), Math.floor(W*0.7), Math.floor(H*0.9), W, H);
+      faceDetected = centerRatio > 0.05;
+
+      // Check side zones for extra persons
+      const leftRatio = getSkinRatio(0, 0, Math.floor(W*0.15), H, W, H);
+      const rightRatio = getSkinRatio(Math.floor(W*0.85), 0, Math.floor(W*0.15), H, W, H);
+      const hasExtraPerson = leftRatio > 0.15 || rightRatio > 0.15;
+      if (hasExtraPerson) faceCount = 2;
+
+      // Phone detection
+      phoneDetected = detectPhone(W, H, fullData);
+
+      if (faceDetected) {
+        ctx.strokeStyle = '#3bffc1'; ctx.lineWidth = 2;
+        ctx.strokeRect(W*0.15, H*0.05, W*0.7, H*0.9);
+        ctx.fillStyle = 'rgba(59,255,193,0.05)';
+        ctx.fillRect(W*0.15, H*0.05, W*0.7, H*0.9);
+      }
+    }
+
+    const eyeEl = document.getElementById('eye-status');
+    const cntEl = document.getElementById('lookaway-count');
+
+    // ── Phone/Object Detection ───────────────────────────────────────────────
+    if (phoneDetected && faceDetected) {
+      phoneSeconds++;
+      if (phoneSeconds === 2) {
+        addViolation('phone_detected', 'Phone or device detected in camera frame');
+        showWarning('⚠️ Phone/device detected! Put it away — this is flagged!');
+      }
+    } else {
+      phoneSeconds = 0;
+    }
+
+    // ── Multiple Faces Detection ─────────────────────────────────────────────
+    if (faceCount > 1) {
+      multiFaceSeconds++;
+      if (eyeEl) { eyeEl.textContent = '⚠️ Multiple Faces!'; eyeEl.style.color = 'var(--red)'; }
+      if (multiFaceSeconds === 2) {
+        addViolation('multiple_faces', `${faceCount} faces detected — another person is present`);
+        showWarning('⚠️ Multiple faces detected! Only the candidate should be visible.');
+      }
+    } else {
+      multiFaceSeconds = 0;
+    }
+
+    // ── No Face Detection ────────────────────────────────────────────────────
+    if (!faceDetected) {
+      noFaceSeconds++;
+      if (eyeEl && faceCount <= 1) { eyeEl.textContent = '● Face Not Detected'; eyeEl.style.color = 'var(--red)'; }
+      if (noFaceSeconds === 2) showWarning('⚠️ Keep your face visible on camera!');
+      if (noFaceSeconds === THRESHOLD) {
+        state.lookaways++;
+        if (cntEl) cntEl.textContent = state.lookaways;
+        addViolation('look_away', `Face not visible for ${THRESHOLD}+ seconds`);
+      }
+    } else if (faceCount === 1) {
+      // Single face — all good
+      if (noFaceSeconds >= THRESHOLD) {
+        state.lookaways++;
+        if (cntEl) cntEl.textContent = state.lookaways;
+        addViolation('look_away', `Face was absent for ${noFaceSeconds} seconds`);
+      }
+      noFaceSeconds = 0;
+      if (eyeEl && multiFaceSeconds === 0) { eyeEl.textContent = '● Focused'; eyeEl.style.color = 'var(--green)'; }
+    }
+  }, 1000);
+}
+
+// ══ RENDER REPORT ══════════════════════════════════════════════════════════════
+function renderReport(r) {
+  const VCFG = {
+    'STRONG HIRE': { color:'var(--green)', bg:'var(--gdim)', border:'rgba(59,255,193,0.2)', icon:'🚀' },
+    'HIRE': { color:'var(--accent)', bg:'var(--adim)', border:'var(--aborder)', icon:'✅' },
+    'BORDERLINE': { color:'#f59e0b', bg:'rgba(245,158,11,0.1)', border:'rgba(245,158,11,0.2)', icon:'⚠️' },
+    'NO HIRE': { color:'var(--red)', bg:'var(--rdim)', border:'rgba(255,79,59,0.2)', icon:'❌' },
+  };
+  const vc = VCFG[r.verdict] || VCFG['BORDERLINE'];
+  const sc = r.scores || {};
+  const QC = { good:'var(--green)', neutral:'var(--muted)', poor:'var(--red)' };
+  const dur = r.duration_ms ? Math.round(r.duration_ms / 60000) + ' min' : '—';
+  const scoreItems = [
+    { label:'Technical Accuracy', key:'technical_accuracy', color:'var(--accent)' },
+    { label:'Decision Speed', key:'decision_speed', color:'var(--green)' },
+    { label:'Composure Under Pressure', key:'composure_under_pressure', color:'var(--purple)' },
+    { label:'Communication Clarity', key:'communication_clarity', color:'var(--accent)' },
+    { label:'Problem Solving', key:'problem_solving_approach', color:'var(--green)' },
+    { label:'Integrity Score', key:'integrity_score', color:'var(--red)' },
+  ];
+  const violations = r.violations || [];
+  const bd = r.behaviorData || {};
+
+  document.getElementById('report-inner').innerHTML = `
+    <!-- Header -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:20px;animation:fadeUp 0.5s ease">
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">First-Round Screening Intelligence Report</div>
+        <h1 style="font-size:clamp(24px,3vw,40px);font-weight:800;letter-spacing:-2px;margin-bottom:8px">${r.candidateName || 'Candidate'}'s FSIR</h1>
+        <div style="font-size:13px;color:var(--muted)">${(r.candidate?.role||'').toUpperCase()} · ${r.candidate?.incident||''} · ${dur} · ${new Date(r.generatedAt).toLocaleString()}</div>
+        <div style="margin-top:8px;font-size:12px;color:var(--green)">📧 Report emailed to ${r.candidateEmail}</div>
+      </div>
+      <div style="padding:20px 28px;background:${vc.bg};border:1px solid ${vc.border};border-radius:14px;text-align:center;flex-shrink:0">
+        <div style="font-size:28px;margin-bottom:6px">${vc.icon}</div>
+        <div style="font-family:var(--fh);font-size:18px;font-weight:800;color:${vc.color};letter-spacing:-0.5px">${r.verdict}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">Verdict</div>
+      </div>
+    </div>
+
+    <!-- DQI + Summary -->
+    <div style="display:grid;grid-template-columns:170px 1fr;gap:16px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.1s both">
+      <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">DQI Score</div>
+        <div style="font-family:var(--fh);font-size:64px;font-weight:800;color:var(--accent);letter-spacing:-4px;line-height:1">${r.dqi||'—'}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:5px">Decision Quality Index</div>
+      </div>
+      <div class="card" style="padding:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">60-Second Recruiter Summary</div>
+        <p style="font-size:14px;color:var(--muted2);line-height:1.7;font-weight:300">${r.recruiter_summary||''}</p>
+        <div style="margin-top:14px;padding:10px 14px;background:${vc.bg};border:1px solid ${vc.border};border-radius:10px;font-size:13px;font-weight:600;color:${vc.color}">${r.hire_recommendation||''}</div>
+      </div>
+    </div>
+
+    <!-- Scores + Timeline -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.2s both">
+      <div class="card" style="padding:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px">Performance Scores</div>
+        ${scoreItems.map(s => `
+          <div class="score-row">
+            <span style="font-size:12px;color:var(--muted2);width:160px;flex-shrink:0">${s.label}</span>
+            <div class="score-bar-bg"><div class="score-bar-fill" style="width:${sc[s.key]||0}%;background:${s.color}"></div></div>
+            <span style="font-family:var(--fh);font-size:13px;font-weight:700;color:${s.color};width:30px;text-align:right">${sc[s.key]||0}</span>
+          </div>`).join('')}
+      </div>
+      <div class="card" style="padding:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px">Decision Timeline</div>
+        ${(r.decision_timeline||[]).map((t, i, arr) => `
+          <div style="display:flex;gap:12px;margin-bottom:12px">
+            <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0">
+              <div class="timeline-dot" style="background:${QC[t.quality]||'var(--muted)'}"></div>
+              ${i < arr.length-1 ? '<div style="width:1px;flex:1;background:var(--border);margin:4px 0"></div>' : ''}
+            </div>
+            <div style="padding-bottom:${i < arr.length-1 ? '8px' : '0'}">
+              <div style="font-size:10px;font-family:var(--fh);font-weight:700;color:var(--muted);margin-bottom:2px">${t.time}</div>
+              <div style="font-size:12px;color:var(--muted2);line-height:1.5">${t.action}</div>
+              <span style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:${QC[t.quality]}">${t.quality}</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Strengths + Red Flags -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.3s both">
+      <div class="card" style="border-top:3px solid var(--green);padding:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--green);margin-bottom:14px">✅ Strengths</div>
+        ${(r.strengths||[]).filter(Boolean).map(s => `<div style="display:flex;gap:8px;margin-bottom:8px"><span style="color:var(--green);flex-shrink:0">→</span><span style="font-size:13px;color:var(--muted2);line-height:1.55">${s}</span></div>`).join('')}
+      </div>
+      <div class="card" style="border-top:3px solid var(--red);padding:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--red);margin-bottom:14px">⚠️ Red Flags</div>
+        ${(r.red_flags||[]).filter(Boolean).length ? (r.red_flags||[]).filter(Boolean).map(f => `<div style="display:flex;gap:8px;margin-bottom:8px"><span style="color:var(--red);flex-shrink:0">→</span><span style="font-size:13px;color:var(--muted2);line-height:1.55">${f}</span></div>`).join('') : '<div style="font-size:13px;color:var(--muted);font-style:italic">No significant red flags identified.</div>'}
+      </div>
+    </div>
+
+    <!-- Behavior Analysis -->
+    ${r.behavior_analysis ? `
+    <div class="card" style="padding:24px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.35s both">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--purple);margin-bottom:16px">🧠 AI Behavior Analysis</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        ${Object.entries(r.behavior_analysis).map(([k, v]) => `
+          <div style="padding:14px;background:rgba(192,132,252,0.05);border:1px solid rgba(192,132,252,0.15);border-radius:10px">
+            <div style="font-size:10px;color:var(--purple);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">${k.replace(/_/g,' ')}</div>
+            <div style="font-size:13px;color:var(--muted2);line-height:1.55">${v}</div>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- Behavior Stats -->
+    <div class="card" style="padding:24px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.4s both">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px">📊 Session Statistics</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div style="text-align:center;padding:14px;background:var(--surface);border-radius:10px">
+          <div style="font-family:var(--fh);font-size:24px;font-weight:800;color:var(--accent)">${dur}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Duration</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--surface);border-radius:10px">
+          <div style="font-family:var(--fh);font-size:24px;font-weight:800;color:var(--accent)">${bd.avgResponseTime ? Math.round(bd.avgResponseTime/1000) + 's' : '—'}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Avg Response Time</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--surface);border-radius:10px">
+          <div style="font-family:var(--fh);font-size:24px;font-weight:800;color:${violations.length > 0 ? 'var(--red)' : 'var(--green)'}">${violations.length}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Violations</div>
+        </div>
+        <div style="text-align:center;padding:14px;background:var(--surface);border-radius:10px">
+          <div style="font-family:var(--fh);font-size:24px;font-weight:800;color:${bd.lookAwayCount > 3 ? 'var(--red)' : 'var(--accent)'}">${bd.lookAwayCount||0}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Look-Aways</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Observer Assessment -->
+    <div class="card" style="border:1px solid ${vc.border};background:${vc.bg};margin-bottom:16px;padding:24px;animation:fadeUp 0.5s ease 0.45s both">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${vc.color};margin-bottom:10px">👁️ Observer's Final Assessment</div>
+      <p style="font-size:14px;line-height:1.7">${r.verdict_reason||''}</p>
+    </div>
+
+    <!-- Violations -->
+    ${violations.length > 0 ? `
+    <div class="card" style="border:1px solid rgba(255,79,59,0.3);background:rgba(255,79,59,0.04);margin-bottom:16px;padding:24px;animation:fadeUp 0.5s ease 0.5s both">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--red);margin-bottom:14px">🚨 Anti-Cheat Violations (${violations.length})</div>
+      ${violations.map(v => `
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px;padding:10px 12px;background:rgba(255,79,59,0.06);border-radius:8px;flex-wrap:wrap">
+          <span style="font-size:10px;font-weight:700;color:var(--red);background:rgba(255,79,59,0.15);padding:2px 8px;border-radius:100px;white-space:nowrap">${v.type.replace(/_/g,' ').toUpperCase()}</span>
+          <span style="font-size:12px;color:var(--muted2);flex:1">${v.detail}</span>
+          <span style="font-size:10px;color:var(--muted);white-space:nowrap">${new Date(v.timestamp).toLocaleTimeString()}</span>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <!-- Actions -->
+    <div style="display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 0.5s ease 0.55s both">
+      <button class="btn btn-p" onclick="showPage('rec-page');loadRecruiter()">View Recruiter Dashboard →</button>
+      <button class="btn btn-s" onclick="showPage('roles-page');loadRoles()">Run Another Simulation</button>
+      <button class="btn btn-s" onclick="window.print()">🖨️ Print Report</button>
+    </div>`;
+}
+
+// ══ RECRUITER DASHBOARD ═══════════════════════════════════════════════════════
+async function loadRecruiter() {
+  const wrap = document.getElementById('rec-table-wrap');
+  const stats = document.getElementById('rec-stats');
+  wrap.innerHTML = '<div style="padding:48px;text-align:center"><div class="spin" style="margin:0 auto 12px"></div><div style="font-size:13px;color:var(--muted)">Loading candidates...</div></div>';
+  try {
+    const data = await (await fetch('/api/recruiter/candidates')).json();
+    const candidates = Array.isArray(data) ? data : [];
+    const avgDqi = candidates.length ? Math.round(candidates.reduce((s,c) => s+(c.dqi||0), 0) / candidates.length) : 0;
+    stats.innerHTML = [
+      { label:'Total Candidates', val:candidates.length, color:'var(--text)' },
+      { label:'Strong Hire', val:candidates.filter(c=>c.verdict==='STRONG HIRE').length, color:'var(--green)' },
+      { label:'Hire', val:candidates.filter(c=>c.verdict==='HIRE').length, color:'var(--accent)' },
+      { label:'Avg DQI', val:avgDqi||'—', color:'var(--accent)' },
+    ].map(s => `<div class="card" style="text-align:center;padding:22px"><div style="font-family:var(--fh);font-size:34px;font-weight:800;color:${s.color};letter-spacing:-2px;line-height:1">${s.val}</div><div style="font-size:12px;color:var(--muted);margin-top:5px">${s.label}</div></div>`).join('');
+
+    if (!candidates.length) {
+      wrap.innerHTML = '<div style="padding:70px;text-align:center"><div style="font-size:36px;margin-bottom:14px">📋</div><div style="font-size:16px;font-weight:700;margin-bottom:6px">No candidates yet</div><div style="font-size:13px;color:var(--muted)">Completed simulations will appear here automatically.</div></div>';
+      return;
+    }
+
+    const VCOL = { 'STRONG HIRE':'var(--green)', 'HIRE':'var(--accent)', 'BORDERLINE':'#f59e0b', 'NO HIRE':'var(--red)' };
+    const RL = { devops:'DevOps', frontend:'Frontend', backend:'Backend', mleng:'AI/ML', cloud:'Cloud', security:'Security', data:'Data Sci', fullstack:'Full Stack' };
+
+    wrap.innerHTML = `<table class="rec-table">
+      <thead><tr>${['Candidate','Role','Incident','DQI','Verdict','Violations','Date',''].map(h => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${candidates.map(c => `
+        <tr>
+          <td><div style="font-weight:600;font-size:14px">${c.candidateName}</div><div style="font-size:11px;color:var(--muted)">${c.candidateEmail}</div></td>
+          <td style="color:var(--muted2)">${RL[c.role]||c.role}</td>
+          <td style="color:var(--muted);max-width:160px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.incidentTitle}</div></td>
+          <td><span style="font-family:var(--fh);font-size:20px;font-weight:800;color:${VCOL[c.verdict]||'var(--text)'}">${c.dqi}</span></td>
+          <td><span style="font-size:10px;font-weight:700;color:${VCOL[c.verdict]};background:${VCOL[c.verdict]}18;padding:3px 10px;border-radius:100px">${c.verdict}</span></td>
+          <td><span style="font-size:13px;font-weight:600;color:${c.violations > 0 ? 'var(--red)' : 'var(--green)'}">${c.violations > 0 ? '⚠️ ' + c.violations : '✅ None'}</span></td>
+          <td style="color:var(--muted);font-size:12px">${new Date(c.generatedAt).toLocaleDateString()}</td>
+          <td><button class="btn btn-s btn-sm" onclick="viewReport('${c.sessionId}')">View →</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  } catch(e) {
+    wrap.innerHTML = '<div style="padding:48px;text-align:center;color:var(--red)">Failed to load candidates.</div>';
+  }
+}
+
+async function viewReport(sessionId) {
+  showPage('report-page');
+  document.getElementById('report-inner').innerHTML = '<div style="text-align:center;padding:80px"><div class="spin" style="margin:0 auto 16px;width:36px;height:36px;border-width:3px"></div><div style="font-size:15px;color:var(--muted)">Loading report...</div></div>';
+  try { renderReport(await (await fetch('/api/report/' + sessionId)).json()); }
+  catch(e) { document.getElementById('report-inner').innerHTML = '<div style="padding:80px;text-align:center;color:var(--red)">Failed to load report.</div>'; }
+}
+
+// ══ AUTO-REFRESH RECRUITER ════════════════════════════════════════════════════
+setInterval(() => {
+  if (document.getElementById('rec-page').classList.contains('active')) loadRecruiter();
+}, 15000);
+</script>
+</body>
+</html>
