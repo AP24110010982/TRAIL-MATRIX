@@ -27,29 +27,29 @@ Open: **http://localhost:3000**
 
 | Feature | Status |
 |---------|--------|
-| 3 Live AI Agents (Incident Lead, Pressure, Observer) |  |
-| 8 Crisis Scenarios | |
-| Real-time Camera Proctoring |  |
-| Eye Contact / Face Detection |  |
-| Tab Switch Detection |  |
-| Copy/Paste Blocking | |
-| DevTools Blocking |  |
-| Right-click Disabled | |
-| Violation Counter + Log | |
-| Response Time Tracking | |
-| Progress Bar |  |
-| Live Timer |  |
-| End Assessment Anytime |  |
-| FSIR Intelligence Report |  |
-| DQI Score |  |
-| AI Behavior Analysis |  |
-| Decision Timeline |  |
-| Email Report to Candidate |  |
-| Email Report to Recruiter |  |
-| Recruiter Dashboard |  |
-| Violation tracking in report |  |
-| Session Statistics |  |
-| Print Report |  |
+| 3 Live AI Agents (Incident Lead, Pressure, Observer) | Y |
+| 8 Crisis Scenarios | Y |
+| Real-time Camera Proctoring | Y |
+| Eye Contact / Face Detection | Y |
+| Tab Switch Detection | Y |
+| Copy/Paste Blocking | Y |
+| DevTools Blocking | Y |
+| Right-click Disabled | Y |
+| Violation Counter + Log | Y |
+| Response Time Tracking | Y |
+| Progress Bar | Y |
+| Live Timer | Y |
+| End Assessment Anytime | Y |
+| FSIR Intelligence Report | Y |
+| DQI Score | Y |
+| AI Behavior Analysis | Y |
+| Decision Timeline | Y |
+| Email Report to Candidate | Y |
+| Email Report to Recruiter | Y |
+| Recruiter Dashboard | Y |
+| Violation tracking in report | Y |
+| Session Statistics | Y |
+| Print Report | Y |
 
 ---
 
